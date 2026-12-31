@@ -41,7 +41,7 @@
   function materializeDemo() {
     var demo = PACK.demo;
     var now = Date.now();
-    var messages = demo.messages.filter(function (m) { return MEMBER_ORDER.indexOf(m.conversation) >= 0; }).slice()
+    var messages = [].slice()
       .sort(function (a, b) { return b.minutesAgo - a.minutesAgo; })
       .map(function (m, i) {
         return {

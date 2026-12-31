@@ -452,6 +452,8 @@
     }
   }
   function generateReplies(engine, prompt, speakers, image, retried) {
+    // Demo history/notes call the user by the preset name; rewrite to current name.
+    if (userName() !== "\u5C0F\u8475") prompt = String(prompt).split("\u5C0F\u8475").join(userName());
     return callProviderText(engine, JSON_SYSTEM, prompt, image).then(function (text) {
       var parsed = null;
       try { parsed = extractJson(text); } catch (e) { parsed = null; }

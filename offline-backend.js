@@ -1479,15 +1479,7 @@
         "https://api.github.com/repos/Nakan0n/mygo-mujica-chat/releases/latest",
         { headers: { accept: "application/vnd.github+json" } }
       ).then(function (res) {
-        if (!res.ok) {
-          return {
-            ok: false, latestTag: "", latestName: "", releaseUrl: "",
-            publishedAt: "",
-            message: res.status === 403 || res.status === 429
-              ? "GitHub \u67E5\u8A62\u592A\u983B\u7E41\u4E86\uFF0C\u7B49\u4E00\u6703\u5152\u518D\u6AA2\u67E5\u3002"
-              : "GitHub \u56DE\u50B3 " + res.status + "\uFF0C\u7B49\u4E00\u6703\u5152\u518D\u6AA2\u67E5\u3002"
-          };
-        }
+        if (!res.ok) throw new Error("github "+res.status);
         return res.json().then(function (data) {
           var tag = data && typeof data.tag_name === "string" ? data.tag_name : "";
           if (!tag) {
@@ -1509,10 +1501,14 @@
           };
         });
       }).catch(function () {
-        return {
-          ok: false, latestTag: "", latestName: "", releaseUrl: "",
-          publishedAt: "", message: "\u67E5\u4E0D\u5230\u6700\u65B0\u7248\uFF0C\u78BA\u8A8D\u7DB2\u8DEF\u5F8C\u518D\u8A66\u4E00\u6B21\u3002"
-        };
+        // Fallback: raw altstore source (CORS-open, no API rate limit)
+        return originalFetch("https://raw.githubusercontent.com/Nakan0n/mygo-mujica-chat/main/altstore-source.json").then(function (r) { return r.json(); }).then(function (d) {
+          var v = d && d.apps && d.apps[0] && d.apps[0].versions && d.apps[0].versions[0] && d.apps[0].versions[0].version;
+          if (!v) throw new Error("no version");
+          return { ok: true, latestTag: "v" + v, latestName: "v" + v, releaseUrl: "https://github.com/Nakan0n/mygo-mujica-chat/releases/latest", publishedAt: "", message: "" };
+        }).catch(function () {
+          return { ok: false, latestTag: "", latestName: "", releaseUrl: "", publishedAt: "", message: "\u67E5\u4E0D\u5230\u6700\u65B0\u7248\uFF0C\u78BA\u8A8D\u7DB2\u8DEF\u5F8C\u518D\u8A66\u4E00\u6B21\u3002" };
+        });
       });
     },
     testEngine: function (args) {

@@ -1,0 +1,8 @@
+{
+  "appId": "com.nakan0n.mygomujica.chat",
+  "appName": "MyGO Mujica Chat",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0",
+  "build": "app",
+  "channel": "stable",
+  "repo": "Nakan0n/mygo-mujica-chat",
+  "exportedAt": "2026-12-30T19:07:39.823Z",
+  "notes": "App 工程包 v2：最新版空間介面 + 虛構示範資料（完全脫敏，無真實用戶資料、聊天紀錄或 API Key）；十人原圖頭像、SNS 頭像、壁紙已直接打包就位（根目錄與 www/ 各一份）。"
+}

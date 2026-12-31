@@ -464,7 +464,14 @@
         throw new Error("engine reply parse failed, retry");
       }
       var effectUsed = false;
-      return parsed.messages
+      var mapped = parsed.messages
+        .map(function (m) {
+          if (m && speakers.indexOf(m.persona) < 0) {
+            var byName = MEMBER_ORDER.filter(function (id) { return PERSONAS[id].name === m.persona; })[0];
+            m = Object.assign({}, m, { persona: byName && speakers.indexOf(byName) >= 0 ? byName : speakers[0] });
+          }
+          return m;
+        })
         .filter(function (m) { return m && speakers.indexOf(m.persona) >= 0; })
         .map(function (m) {
           var effect = m.effect && EFFECTS.indexOf(m.effect) >= 0 && !effectUsed ? m.effect : null;
@@ -479,6 +486,8 @@
         })
         .filter(function (m) { return m.content.length > 0 || m.pat || m.patText !== null; })
         .slice(0, 12);
+      if (!mapped.length && !retried) return generateReplies(engine, prompt, speakers, image, true);
+      return mapped;
     });
   }
   function pickSpeakers(text, seed, count, pool) {

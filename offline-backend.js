@@ -1640,4 +1640,11 @@
       page.appendChild(btn);
     });
   }, 1000);
+
+  /* ---- safe area fix for Capacitor/iOS ---- */
+  var safeStyle = document.createElement("style");
+  safeStyle.textContent =
+    "html,body{height:100dvh;margin:0}" +
+    "[data-generated-space-root]{height:100dvh;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}";
+  (document.head || document.documentElement).appendChild(safeStyle);
 })();

@@ -381,7 +381,7 @@
   }
   function callProviderText(engine, system, prompt, image) {
     var resolved = resolveProvider(engine);
-    var key = String(engine.apiKey || "").trim();
+    var key = String(engine.apiKey || "").replace(/\s+/g, "");
     if (!key) throw new Error("\u9084\u6C92\u586B " + resolved.label + " \u7684 API Key\u3002\u53BB\u4E3B\u9801\u8A2D\u5B9A\u300C\u804A\u5929\u5F15\u64CE\u300D\u586B\u4F60\u81EA\u5DF1\u7684 Key\uFF0C\u5979\u5011\u5C31\u6703\u56DE\u8986\u3002");
     if (!resolved.model) throw new Error("\u9084\u6C92\u586B " + resolved.label + " \u7684\u6A21\u578B\u540D\u7A31\u3002\u53BB\u8A2D\u5B9A\u88E1\u586B\u3002");
     var init;
@@ -451,14 +451,17 @@
       throw new Error("no json");
     }
   }
-  function generateReplies(engine, prompt, speakers, image) {
+  function generateReplies(engine, prompt, speakers, image, retried) {
     return callProviderText(engine, JSON_SYSTEM, prompt, image).then(function (text) {
-      var parsed;
-      try { parsed = extractJson(text); } catch (e) {
-        throw new Error("\u5F15\u64CE\u56DE\u50B3\u7684\u5167\u5BB9\u89E3\u6790\u4E0D\u4E86\uFF0C\u518D\u8A66\u4E00\u6B21\u3002");
-      }
-      if (!parsed || !Array.isArray(parsed.messages)) {
-        throw new Error("\u5F15\u64CE\u56DE\u50B3\u683C\u5F0F\u4E0D\u5C0D\uFF0C\u518D\u8A66\u4E00\u6B21\u3002");
+      var parsed = null;
+      try { parsed = extractJson(text); } catch (e) { parsed = null; }
+      if (!parsed || !Array.isArray(parsed.messages) || !parsed.messages.length) {
+        if (!retried) return generateReplies(engine, prompt, speakers, image, true);
+        var plain = String(text || "").replace(/\x60\x60\x60(?:json)?/gi, "").trim();
+        if (plain && speakers.length) {
+          return [{ persona: speakers[0], content: plain.slice(0, 500), effect: null, pat: false, patText: null }];
+        }
+        throw new Error("engine reply parse failed, retry");
       }
       var effectUsed = false;
       return parsed.messages

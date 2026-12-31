@@ -11,10 +11,10 @@
       "iconURL": "https://raw.githubusercontent.com/Nakan0n/mygo-mujica-chat/main/docs/screenshots/01-chat-list.jpg",
       "versions": [
         {
-          "version": "2.0.0",
+          "version": "2.1.0",
           "date": "2026-12-31",
-          "downloadURL": "https://github.com/Nakan0n/mygo-mujica-chat/releases/download/v2.0.0/MyGO-Mujica-Chat.ipa",
-          "size": 0,
+          "downloadURL": "https://github.com/Nakan0n/mygo-mujica-chat/releases/download/v2.1.0/MyGO-Mujica-Chat.ipa",
+          "size": 3171438,
           "minOSVersion": "15.0"
         }
       ]

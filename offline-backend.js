@@ -41,7 +41,7 @@
   function materializeDemo() {
     var demo = PACK.demo;
     var now = Date.now();
-    var messages = demo.messages.slice()
+    var messages = demo.messages.filter(function (m) { return MEMBER_ORDER.indexOf(m.conversation) >= 0; }).slice()
       .sort(function (a, b) { return b.minutesAgo - a.minutesAgo; })
       .map(function (m, i) {
         return {
@@ -52,7 +52,7 @@
         };
       });
     var readState = {};
-    var convIds = ["group"].concat(MEMBER_ORDER, demo.groups.map(function (g) { return g.id; }));
+    var convIds = MEMBER_ORDER.slice();
     convIds.forEach(function (conv) {
       var rows = messages.filter(function (m) { return m.conversation === conv; });
       var unread = demo.unreadCounts[conv] || 0;
@@ -64,7 +64,7 @@
         : memberRows[memberRows.length - unread - 1].id;
     });
     var commentSeq = 0;
-    var moments = demo.moments.slice()
+    var moments = [].slice()
       .sort(function (a, b) { return b.minutesAgo - a.minutesAgo; })
       .map(function (m, i) {
         var comments = m.comments.map(function (c, ci) {
@@ -104,21 +104,22 @@
         : { kind: "image", image_url: w.imageUrl, presetMember: null };
     });
     return {
-      profile: demo.profile,
+      profile: { displayName: "", handle: "", signature: "", patText: demo.profile.patText, gender: "", avatarUrl: null, avatarMember: null, mbti: "", color: demo.profile.color, favoriteMember: "", favoriteBand: "", likes: [], birthday: "", location: "", occupation: "", bio: "" },
+      onboarded: false,
       groupName: demo.groupName || "\u5341\u4EBA\u5927\u7FA4",
-      groups: demo.groups,
-      pinned: demo.pinned.slice(),
+      groups: [],
+      pinned: [],
       readState: readState,
-      notes: demo.notes,
+      notes: {},
       patTexts: demo.patTexts,
       proactive: proactive,
-      wallpapers: wallpapers,
+      wallpapers: {},
       messages: messages,
       moments: moments,
       cancelled: [],
       seq: {
         message: messages.length, moment: moments.length,
-        comment: commentSeq, group: demo.groups.length
+        comment: commentSeq, group: 0
       }
     };
   }
@@ -128,7 +129,10 @@
       var raw = localStorage.getItem(LS_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.messages) && parsed.profile) return parsed;
+        if (parsed && Array.isArray(parsed.messages) && parsed.profile) {
+          if (parsed.onboarded === undefined) { parsed.onboarded = true; parsed.legacyGroup = true; }
+          return parsed;
+        }
       }
     } catch (e) { /* fall through to demo */ }
     var seeded = materializeDemo();
@@ -978,7 +982,7 @@
   var ACTIONS = {
     listConversations: function () {
       checkProactive();
-      var entries = [{ id: "group", name: state.groupName, members: null }]
+      var entries = (state.legacyGroup ? [{ id: "group", name: state.groupName, members: null }] : [])
         .concat(MEMBER_ORDER.map(function (id) { return { id: id, name: null, members: null }; }))
         .concat(state.groups.map(function (g) { return { id: g.id, name: g.name, members: g.members }; }));
       return {
@@ -1495,4 +1499,81 @@
         return jsonResponse(400, { error: { message: message.slice(0, 500) } });
       });
   };
+
+  /* ---- first-run onboarding ---- */
+  if (!state.onboarded) {
+    var showOnboarding = function () {
+      if (document.getElementById("mm-onboarding")) return;
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      var bg = dark ? "#141417" : "#f7f7f8", card = dark ? "#1e1e22" : "#ffffff";
+      var text = dark ? "#f2f2f4" : "#17171a", muted = dark ? "#9a9aa2" : "#8a8a92";
+      var border = dark ? "#33333a" : "#e4e4e8";
+      var picked = null, uploaded = null;
+      var wrap = document.createElement("div");
+      wrap.id = "mm-onboarding";
+      wrap.style.cssText = "position:fixed;inset:0;z-index:99999;background:" + bg + ";color:" + text + ";font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box";
+      var avatars = MEMBER_ORDER.map(function (id) {
+        return '<img data-member="' + id + '" src="./avatars/' + id + '.webp" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover;cursor:pointer;border:2px solid transparent;box-sizing:border-box">';
+      }).join("");
+      wrap.innerHTML =
+        '<div style="width:100%;max-width:360px;background:' + card + ';border:1px solid ' + border + ';border-radius:24px;padding:34px 22px;box-sizing:border-box">' +
+        '<div style="text-align:center;margin-bottom:28px"><span style="font-size:21px;font-weight:800">MyGO!!!!!</span>' +
+        '<span style="font-size:14px;color:' + muted + ';margin:0 8px">×</span>' +
+        '<span style="font-size:21px;font-weight:300;letter-spacing:2px">Ave Mujica</span></div>' +
+        '<div style="display:flex;justify-content:center;margin-bottom:16px"><div id="mm-ob-preview" style="width:80px;height:80px;border-radius:50%;border:2px dashed ' + border + ';display:flex;align-items:center;justify-content:center;font-size:26px;color:' + muted + ';overflow:hidden;background:' + bg + '">?</div></div>' +
+        '<div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:24px">' + avatars +
+        '<label style="width:40px;height:40px;border-radius:50%;border:1px solid ' + border + ';display:flex;align-items:center;justify-content:center;font-size:16px;color:' + muted + ';cursor:pointer;box-sizing:border-box">+<input id="mm-ob-file" type="file" accept="image/*" style="display:none"></label></div>' +
+        '<input id="mm-ob-name" placeholder="暱稱" maxlength="20" style="width:100%;box-sizing:border-box;border:1px solid ' + border + ';border-radius:12px;padding:13px;margin-bottom:12px;font-size:15px;background:' + bg + ';color:' + text + ';outline:none">' +
+        '<input id="mm-ob-handle" placeholder="@ ID（可不填）" maxlength="24" style="width:100%;box-sizing:border-box;border:1px solid ' + border + ';border-radius:12px;padding:13px;margin-bottom:24px;font-size:15px;background:' + bg + ';color:' + text + ';outline:none">' +
+        '<button id="mm-ob-start" style="width:100%;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:600;background:#17171a;color:#fff;cursor:pointer">開始</button>' +
+        '<div id="mm-ob-skip" style="text-align:center;font-size:12px;color:' + muted + ';margin-top:14px;cursor:pointer">跳過</div></div>';
+      document.body.appendChild(wrap);
+      var preview = wrap.querySelector("#mm-ob-preview");
+      wrap.querySelectorAll("img[data-member]").forEach(function (img) {
+        img.addEventListener("click", function () {
+          picked = img.getAttribute("data-member"); uploaded = null;
+          wrap.querySelectorAll("img[data-member]").forEach(function (i) { i.style.borderColor = "transparent"; });
+          img.style.borderColor = "#c45b8c";
+          preview.innerHTML = '<img src="./avatars/' + picked + '.webp" style="width:100%;height:100%;object-fit:cover">';
+        });
+      });
+      wrap.querySelector("#mm-ob-file").addEventListener("change", function (e) {
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var c = document.createElement("canvas");
+            var size = Math.min(im.width, im.height);
+            c.width = c.height = 256;
+            c.getContext("2d").drawImage(im, (im.width - size) / 2, (im.height - size) / 2, size, size, 0, 0, 256, 256);
+            uploaded = c.toDataURL("image/jpeg", 0.85);
+            picked = null;
+            preview.innerHTML = '<img src="' + uploaded + '" style="width:100%;height:100%;object-fit:cover">';
+          };
+          im.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      var finish = function (skip) {
+        var name = wrap.querySelector("#mm-ob-name").value.trim();
+        if (!skip && !name) { wrap.querySelector("#mm-ob-name").focus(); return; }
+        if (!skip) {
+          state.profile.displayName = name;
+          state.profile.handle = wrap.querySelector("#mm-ob-handle").value.trim().replace(/^@/, "");
+          if (uploaded) { state.profile.avatarUrl = uploaded; state.profile.avatarMember = null; }
+          else if (picked) { state.profile.avatarMember = picked; state.profile.avatarUrl = null; }
+        }
+        state.onboarded = true;
+        try { save(); } catch (e) { /* keep in memory */ }
+        wrap.remove();
+        window.location.reload();
+      };
+      wrap.querySelector("#mm-ob-start").addEventListener("click", function () { finish(false); });
+      wrap.querySelector("#mm-ob-skip").addEventListener("click", function () { finish(true); });
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showOnboarding);
+    else showOnboarding();
+  }
 })();

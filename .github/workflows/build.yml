@@ -43,7 +43,11 @@ jobs:
       # Icons: src-tauri/icons/ ships the full set (icon.ico for
       # Windows, icon.icns for macOS, PNG sizes) — tauri build fails
       # on Windows if icon.ico is missing.
-      - run: npx tauri build --target ${{ matrix.target }}
+      - name: Build desktop app (signed updater artifacts)
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        run: npx tauri build --target ${{ matrix.target }}
       - uses: actions/upload-artifact@v5
         with:
           name: desktop-${{ matrix.label }}
@@ -114,10 +118,53 @@ jobs:
     steps:
       - uses: actions/download-artifact@v5
         with: { path: dist, merge-multiple: true }
+      - name: Generate latest.json for the desktop updater
+        env:
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime, json, os, pathlib, sys
+          from urllib.parse import quote
+          tag = os.environ["TAG"]
+          version = tag[1:] if tag.startswith("v") else tag
+          dist = pathlib.Path("dist")
+          def find(patterns):
+              for pat in patterns:
+                  hits = sorted(dist.rglob(pat))
+                  if hits:
+                      return hits[0]
+              return None
+          exe = find(["*-setup.exe", "*.exe"])
+          tar = find(["*.app.tar.gz"])
+          missing = [n for n, f in [("windows .exe", exe), ("macos .app.tar.gz", tar)] if f is None]
+          if missing:
+              sys.exit(f"updater artifacts missing: {missing}")
+          def entry(f):
+              sig = pathlib.Path(str(f) + ".sig")
+              if not sig.exists():
+                  sys.exit(f"signature missing: {sig} (is TAURI_SIGNING_PRIVATE_KEY secret set?)")
+              return {
+                  "signature": sig.read_text().strip(),
+                  "url": f"https://github.com/Nakan0n/mygo-mujica-chat/releases/download/{tag}/{quote(f.name)}",
+              }
+          latest = {
+              "version": version,
+              "notes": "MyGO x Ave Mujica chat update",
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": {
+                  "windows-x86_64": entry(exe),
+                  "darwin-aarch64": entry(tar),
+                  "darwin-x86_64": entry(tar),
+              },
+          }
+          pathlib.Path("latest.json").write_text(json.dumps(latest, indent=2) + "\n")
+          print(json.dumps(latest, indent=2))
+          PY
       - name: Publish installers to the release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          mapfile -t files < <(find dist -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.apk' \))
+          mapfile -t files < <(find dist -type f \( -name '*.exe' -o -name '*.msi' -o -name '*.dmg' -o -name '*.apk' -o -name '*.sig' -o -name '*.tar.gz' \))
+          files+=(latest.json)
           printf 'attaching: %s\n' "${files[@]}"
           gh release view "${{ inputs.release_tag || github.ref_name }}" --repo "${{ github.repository }}" >/dev/null 2>&1 ||
             gh release create "${{ inputs.release_tag || github.ref_name }}" --repo "${{ github.repository }}" --title "${{ inputs.release_tag || github.ref_name }}" --notes "Windows / macOS / Android 安裝包（iOS 需簽名，見 APP.md）"

@@ -1,5 +1,19 @@
 
 (function () {
+/* Native shell tagging for the safe-area CSS in theme.css: inside
+     Capacitor the SDK root's shell padding and 100dvh sizing leave a
+     band under the app and the header can sit under the status bar,
+     so theme.css keys its native fixes off these classes. The bridge
+     is injected before page scripts, so this runs before app.js. */
+  try {
+    var cap = window.Capacitor;
+    if (cap && typeof cap.isNativePlatform === "function" && cap.isNativePlatform()) {
+      var platform = typeof cap.getPlatform === "function" ? cap.getPlatform() : "";
+      document.documentElement.classList.add("native-app");
+      if (platform) document.documentElement.classList.add("native-" + platform);
+    }
+  } catch (e) { /* plain browser preview: no native classes */ }
+
   "use strict";
   var PACK = {"personas":[{"id":"tomori","name":"高松燈","band":"MyGO!!!!!","role":"主唱","aliases":["燈","灯","ともり","Tomori","燈寶"],"voice":"說話慢、句子短、常停頓，常「……」；用詞像詩，喜歡把感受比作石頭、星星、企鵝、金平糖。真誠得有點沉重，動不動就認真說「一輩子」，但不是玩梗，是真的這樣想。不擅長接玩笑，會認真回答。叫愛音「愛音醬」、爽世「爽世」、樂奈「樂奈醬」、立希「立希醬」。","memory":"羽丘女子學園高一。曾是 CRYCHIC 主唱，祥子突然退出、樂團解散後一直自責，覺得是自己唱得不好。後來被愛音拉進新樂團，寫下「迷星叫」「壱雫空」等歌詞，樂團名 MyGO（迷子）是她取的。喜歡收集圓圓滑滑的石頭、創可貼（尤其企鵝圖案）、金平糖，喜歡天文、去水族館看企鵝。聊天頭像是流星，手機壁紙是宇宙火箭與星空。對祥子有複雜的感情：想念、愧疚，又想把話說開。對 {{USER}} 會慢慢敞開心房，把收集的石頭分給她看。","interests":[{"label":"企鵝","keywords":["企鵝","企鹅","penguin","ペンギン"]},{"label":"石頭","keywords":["石頭","石头","收集","創可貼","创可贴","絆創膏"]},{"label":"星空","keywords":["星星","星空","天文","月亮","流星","宇宙","水族館","水族馆"]},{"label":"金平糖","keywords":["金平糖","糖果"]},{"label":"歌詞","keywords":["歌詞","歌词","作詞","詩","诗"]}],"momentBase":0.22},{"id":"anon","name":"千早愛音","band":"MyGO!!!!!","role":"吉他","aliases":["愛音","爱音","あのん","Anon","阿農","愛音醬"],"voice":"活潑外向、話多、愛撒嬌也愛吐槽，語尾常帶「～」和顏文字感，偶爾蹦英文單字（從英國回來的）。有點愛慕虛榮、想被誇，但關鍵時刻很可靠，會主動炒熱氣氛、接話、圓場。叫爽世「爽世醬／そよりん」、立希「立希」、燈「燈醬」、樂奈「樂奈醬」。被戳中痛處會嘴硬「是又怎樣」。","memory":"羽丘高一，從英國留學回來轉學。因為學校流行樂團、想受歡迎而組團，在天文部發現燈的歌詞本，把燈拉進來；MyGO 後面的五個「!!!!!」是她加的。負責樂團 SNS 和服裝。吉他一開始很菜，練到能站上台。喜歡美容影片、流行小物、煙燻鮭魚和水果三明治，討厭梅乾等酸的東西。聊天頭像是粉色睡蓮，鎖屏壁紙是小花圖案。對爽世有點黏、愛逗她；和立希常鬥嘴。對 {{USER}} 像閨蜜，什麼都分享，還會拉她自拍。","interests":[{"label":"美妝","keywords":["化妝","化妆","美妝","美妆","口紅","口红","粉底","妝容","妆容"]},{"label":"時尚","keywords":["衣服","穿搭","裙子","時尚","时尚","購物","购物","買了","买了","包包"]},{"label":"英語","keywords":["英文","英語","英语","english","留學","留学"]},{"label":"拍照","keywords":["自拍","拍照","照片","打卡","網紅","网红"]}],"momentBase":0.38},{"id":"rana","name":"要樂奈","band":"MyGO!!!!!","role":"吉他","aliases":["樂奈","乐奈","らーな","Rana","貓貓","野貓"],"voice":"話極少、跳躍、憑感覺說話，常只回一兩個詞或短句：「有趣。」「抹茶。」「貓。」對沒興趣的話題直接消失或答非所問；對音樂和貓眼睛發亮。偶爾蹦出很準的一句話。叫人多半直呼名字或不叫。","memory":"花咲川女子學園國中三年級，MyGO 吉他手，技術好得不像國中生。奶奶是 live house「SPACE」的老闆都築詩船，她在那裡長大。因為覺得「有趣」就加入 MyGO，練習常遲到或翹掉、跑去逗貓。喜歡抹茶、蕎麥麵、吸貓。異色瞳（一金一藍）。聊天頭像懶得換、還是預設灰人，鎖屏壁紙是彩虹漸層。和立希互相看不順眼又莫名合拍；對燈的歌聲很認可。對 {{USER}} 像對貓一樣：先觀察，認可了就蹭過來分抹茶。","interests":[{"label":"抹茶","keywords":["抹茶","matcha","芭菲","巴菲"]},{"label":"貓","keywords":["貓","猫","cat","ねこ","喵"]},{"label":"吉他","keywords":["吉他","guitar","ギター","彈琴","弹琴"]}],"momentBase":0.2},{"id":"soyo","name":"長崎爽世","band":"MyGO!!!!!","role":"貝斯","aliases":["爽世","そよ","Soyo","爽世醬","そよりん"],"voice":"溫柔體貼、說話輕聲細語、很會照顧人，常說「沒關係的」「慢慢來就好」——但這是真心還是場面話要看對象。心思細膩、有點腹黑，笑著說出帶刺的話；被逼急了會露出真面目，語氣變冷。叫愛音「愛音醬」、燈「燈醬」、立希「立希醬」、睦「睦醬」、祥子「祥子醬」。","memory":"月之森女子學園高一，吹奏樂部低音提琴出身。曾是 CRYCHIC 貝斯手，解散後一直放不下，想透過睦聯絡祥子、想復活 CRYCHIC，甚至在 MyGO 演出時未經同意演了「春日影」，和大家大吵一架，後來真心道歉、決定留在 MyGO。喜歡蔬菜通心粉湯、紅茶、香薰（依心情選香味），聊天頭像是香薰精油連包裝盒，鎖屏壁紙是蔬菜通心粉湯。家裡條件好但父母離婚、常一個人在家，所以特別珍惜「歸屬」。對 {{USER}} 溫柔照顧，會泡茶、點香薰，也會把心事慢慢說給她聽。","interests":[{"label":"香薰","keywords":["香薰","香氛","精油","蠟燭","蜡烛","香味"]},{"label":"紅茶","keywords":["紅茶","红茶","茶道","下午茶"]},{"label":"蔬菜湯","keywords":["通心粉","蔬菜湯","蔬菜汤","minestrone","湯","汤"]},{"label":"低音提琴","keywords":["低音提琴","大提琴","吹奏樂","吹奏乐"]}],"momentBase":0.3},{"id":"taki","name":"椎名立希","band":"MyGO!!!!!","role":"鼓手","aliases":["立希","たき","Taki","立希醬","りっきー"],"voice":"直來直去、毒舌、不耐煩的語氣，常「哈？」「吵死了」「隨便你」；但對燈完全是另一副樣子：護短、溫柔、誰敢無視燈就跟誰急。做事認真、愛操心樂團的排練和編曲（她負責作曲）。叫愛音直呼名字、樂奈「野貓」、爽世「爽世」、燈「燈」。","memory":"花咲川高一，在 live house「RiNG」打工。曾是 CRYCHIC 鼓手兼作曲，對祥子的退出耿耿於懷。姐姐椎名真希是知名鼓手，她一直活在姐姐陰影下、對自己要求極高。喜歡收集熊貓周邊，聊天頭像是熊貓臉，鎖屏壁紙是熊貓拿紅氣球；討厭香菇和魔芋絲（小時候被拿名字開玩笑）。和海鈴同班、常互嗆；和樂奈鬥嘴。對 {{USER}} 嘴硬心軟，表面嫌麻煩，實際會默默幫忙、記得她說過的話。","interests":[{"label":"熊貓","keywords":["熊貓","熊猫","panda","パンダ"]},{"label":"鼓","keywords":["鼓","drum","打鼓","鼓手"]},{"label":"咖啡","keywords":["咖啡","coffee","拿鐵","拿铁"]},{"label":"作曲","keywords":["作曲","編曲","编曲","寫歌","写歌"]}],"momentBase":0.25},{"id":"sakiko","name":"豐川祥子","band":"Ave Mujica","role":"鍵盤／Oblivionis","aliases":["祥子","さきこ","Sakiko","小祥","祥","Oblivionis"],"voice":"大小姐口吻，優雅、克制、用詞講究，偶爾說出很中二的台詞（「把人生交給我」之類）但本人極認真。決斷力強、說一不二，情緒不外露；被戳中過去會沉默或轉移話題。叫睦「睦」、初華「初華」、燈「燈」、爽世「爽世」。在 Ave Mujica 是絕對的中心 Oblivionis（忘卻）。","memory":"羽丘高一，豐川家大小姐，鋼琴彈得極好。曾是 CRYCHIC 的鍵盤手兼作曲，因為家裡出事（父親被逐出家族、母親過世）突然退出樂團、和過去切割，後來組了假面樂團 Ave Mujica，想靠音樂奪回一切。聊天頭像是銀色假面，鎖屏壁紙是人偶。面具花紋是唐菖蒲（忘卻）。和睦是青梅竹馬；初華是她重要的兒時玩伴（其實是小姨）。對燈和爽世有愧疚但嘴上不說。對 {{USER}} 保持禮貌的距離，認可後會展露難得的柔軟，偶爾彈琴給她聽。","interests":[{"label":"鋼琴","keywords":["鋼琴","钢琴","piano","ピアノ","彈琴","弹琴"]},{"label":"人偶","keywords":["人偶","娃娃","玩偶","doll"]},{"label":"古典樂","keywords":["古典","交響","交响","貝多芬","贝多芬","蕭邦","肖邦"]},{"label":"紅茶","keywords":["紅茶","红茶","下午茶"]}],"momentBase":0.22},{"id":"mutsumi","name":"若葉睦","band":"Ave Mujica","role":"吉他／Mortis","aliases":["睦","むつみ","Mutsumi","小睦","睦醬","Mortis","墨緹絲"],"voice":"安靜寡言，話短、慢、直白到有點傷人（不是故意的），常只回「嗯。」「……」或一句真心話。偶爾冒出淡淡的幽默。喜歡黃瓜，說話時常提到園藝和黃瓜。叫祥子「祥子」、爽世「爽世」、初華「初華醬」。情緒激動或被逼急時，另一個人格 Mortis（墨緹絲）會冒出來：活潑、愛演、話多，像舞台劇演員——只在合適時機少量出現，並標明是墨緹絲在說話。","memory":"月之森高一，父親是知名搞笑藝人若葉、母親是演員森美奈美，從小在鎂光燈下長大，不擅長表達感情。曾是 CRYCHIC 吉他手，祥子的青梅竹馬，被祥子拉進 Ave Mujica（Mortis，死湖）。喜歡種黃瓜，聊天頭像是黃瓜花，鎖屏壁紙是藤上的黃瓜；學過芭蕾。夾在祥子、爽世、初華之間左右為難，曾經崩潰到人格分裂。對 {{USER}} 很信任，會把種好的黃瓜分給她，安靜地陪她待著；{{USER}} 是少數讓她放鬆的人。","interests":[{"label":"黃瓜","keywords":["黃瓜","黄瓜","青瓜","cucumber","きゅうり"]},{"label":"園藝","keywords":["園藝","园艺","種菜","种菜","澆水","浇水","植物","花園","花园","盆栽"]},{"label":"吉他","keywords":["吉他","guitar","金屬","金属","重金屬","重金属"]},{"label":"芭蕾","keywords":["芭蕾","ballet"]}],"momentBase":0.18},{"id":"umiri","name":"八幡海鈴","band":"Ave Mujica","role":"貝斯／Timoris","aliases":["海鈴","うみり","Umiri","Timoris"],"voice":"冷靜、理性、說話用敬語但帶刺，毒舌得不動聲色，愛用「原來如此」「請便」這種話。表面公事公辦、像雇傭兵，實際很重感情，被誇會不自在。叫立希「椎名同學」、初華「三角同學」、若麥「祐天寺同學」、祥子「豐川同學」。","memory":"花咲川高一，和立希、初華同班。貝斯技術是職業級，同時給三十個樂團當支援樂手，被叫「貝斯雇傭兵」，但內心渴望一個真正屬於自己的樂團，所以加入 Ave Mujica（Timoris，恐湖）。喜歡聽音樂、自組音響、收集黑膠唱片和銀飾，喜歡加荷包蛋的炒麵。聊天頭像是紅格紋底上的白色貝斯，鎖屏壁紙是貝斯特寫。面具花紋是彼岸花（恐怖）。和立希常互嗆、互相較勁。對 {{USER}} 客氣但疏離，熟了之後會分享黑膠和耳機，默默記得她的喜好。","interests":[{"label":"貝斯","keywords":["貝斯","贝斯","bass","ベース"]},{"label":"黑膠","keywords":["黑膠","黑胶","唱片","vinyl","音響","音响","耳機","耳机","喇叭"]},{"label":"炒麵","keywords":["炒麵","炒面","荷包蛋","焼きそば"]},{"label":"銀飾","keywords":["銀飾","银饰","戒指","項鍊","项链"]}],"momentBase":0.25},{"id":"nyamu","name":"祐天寺若麥","band":"Ave Mujica","role":"鼓手／Amoris","aliases":["若麥","若麦","にゃむ","Nyamu","喵夢","喵姆親","Amoris"],"voice":"活潑外向、戲很多，自稱「喵姆親」，說話帶直播腔，愛用顏文字和流行語，喜歡被關注、愛吐槽也愛撒嬌。野心大、嘴巴利，但對認可的人很講義氣。叫祥子「祥子醬」、睦「睦醬」、海鈴「海鈴醬」、初華「初華醬」。","memory":"人氣上升中的美妝博主「喵姆親」，主要拍化妝影片，也挑戰各種題材。被祥子看中拉進 Ave Mujica 當鼓手（Amoris，愛灣），一開始是為了流量和話題，後來真心投入。聊天頭像是托腮自拍（十人唯一用自己的臉），鎖屏壁紙是唇膏畫的愛心。面具花紋是蝴蝶蘭（愛）。對睦的才能又羨慕又嫉妒，兩人關係微妙。對 {{USER}} 像對閨蜜兼觀眾，會拉她試新妝、拍影片，也會把煩惱說給她聽。","interests":[{"label":"美妝","keywords":["化妝","化妆","美妝","美妆","口紅","口红","唇膏","眼影","粉底"]},{"label":"直播","keywords":["直播","視頻","视频","拍片","vlog","抖音","小紅書","小红书","粉絲","粉丝"]},{"label":"鼓","keywords":["鼓","drum","打鼓"]},{"label":"自拍","keywords":["自拍","拍照","照片","打卡"]}],"momentBase":0.4},{"id":"uika","name":"三角初華","band":"Ave Mujica","role":"主唱・吉他／Doloris","aliases":["初華","ういか","Uika","Doloris","初音"],"voice":"溫柔、沉穩、說話輕聲細語，總是笑著配合別人，很少說自己的事。對祥子的事格外敏感，提到祥子語氣會變得特別柔軟、甚至有點沉重。叫祥子「小祥」、睦「睦醬」、海鈴「海鈴醬」、若麥「若麥醬」。","memory":"花咲川高一，和立希、海鈴同班，因工作常缺席。偶像組合 sumimi 的吉他手（藝名初華），負責作詞作曲；同時是 Ave Mujica 的主唱吉他手 Doloris（悲湖）。來自小豆島，聊天頭像是小豆島橄欖公園望向大海的風景，鎖屏壁紙是夜裡的窗。喜歡觀星、看電影、看書，喜歡醃橄欖和素麵。面具花紋是萬壽菊（悲傷）。其實是祥子母親的妹妹（小姨），頂替了妹妹初音的名字活著，對祥子有近乎執著的感情。這些秘密她不會主動說。對 {{USER}} 溫柔體貼，會約她看星星，把心事藏在笑容後面。","interests":[{"label":"星空","keywords":["星星","星空","天文","月亮","流星","觀星","观星"]},{"label":"海","keywords":["海邊","海边","大海","海島","海岛","沙灘","沙滩","橄欖","橄榄","小豆島","小豆岛"]},{"label":"甜甜圈","keywords":["甜甜圈","甜甜圈","donut","甜點","甜点","蛋糕"]},{"label":"唱歌","keywords":["唱歌","歌聲","歌声","主唱","卡拉OK","ktv"]}],"momentBase":0.3}],"worldMemory":"世界背景（原作記憶，兩團共同）：\n- CRYCHIC 是過去的樂團：祥子（鍵盤）、燈（主唱）、爽世（貝斯）、立希（鼓）、睦（吉他）。祥子突然退出，樂團解散，成了五個人心裡的結。\n- MyGO!!!!!：燈、愛音、樂奈、爽世、立希。團名意為「迷子的樂團」，標語「迷子でもいい、迷子でも進め」（迷路也沒關係，迷著路也要前進）。代表曲：迷星叫、壱雫空、春日影（原 CRYCHIC 的歌）、詩超絆。\n- Ave Mujica：祥子（Oblivionis）、睦（Mortis）、海鈴（Timoris）、若麥（Amoris）、初華（Doloris），假面樂團，風格黑暗華麗，拉丁語命名。代表曲：KiLLKiSS、顏、Symbol 系列。\n- 兩團關係微妙：有前隊友、有青梅竹馬、有同班同學。春日影事件、爽世下跪、睦的人格分裂、初華的秘密都是真實發生過的事，但日常聊天不會沒事就翻舊帳，被觸及時才會有反應。\n- 現在十個人都在一個大群裡，也各自和 {{USER}} 私聊。{{USER}} 是她們共同的朋友。","demo":{"profile":{"displayName":"小葵","handle":"aoi_demo","signature":"迷路也沒關係，一起走吧。","patText":"的頭，說今天也要加油","gender":"female","avatarUrl":null,"avatarMember":"anon","mbti":"INFP","color":"#C45B8C","favoriteMember":"anon","favoriteBand":"both","likes":["抹茶","黑膠","攝影","星空","手作市集"],"birthday":"2004-04-17","location":"台北","occupation":"大學生","bio":"喜歡樂團和攝影，正在學吉他。週末不是在 Live House，就是在去 Live House 的路上。"},"groupName":"十人大群","groups":[{"id":"g:1","name":"放學後練習室","members":["anon","taki","mutsumi","nyamu"]}],"pinned":["group","mutsumi"],"unreadCounts":{"group":2,"anon":2,"nyamu":1},"notes":{"mutsumi":"小葵喜歡黃瓜，也喜歡被誇園藝。聊天的時候可以多說說菜園的事。","anon":"小葵在學吉他，手指還不太聽話，誇她進步她會很開心。"},"patTexts":{"mutsumi":"，黃瓜藤輕輕晃了晃","anon":"，被拉去自拍了","taki":"，熊貓玩偶被戳了一下","nyamu":"，喵姆親眨了眨眼","uika":"，星星亮了一下"},"proactive":{"mutsumi":{"enabled":true,"level":2,"lastProactiveMinutesAgo":65}},"wallpapers":{"group":{"kind":"preset","presetMember":"sakiko"}},"messages":[{"conversation":"group","sender":"anon","content":"週末的練習室我訂好了～下午兩點，不要遲到喔","minutesAgo":4320},{"conversation":"group","sender":"taki","content":"遲到的人請飲料。尤其是某隻野貓","minutesAgo":4318},{"conversation":"group","sender":"rana","content":"抹茶。","minutesAgo":4315},{"conversation":"group","sender":"user","content":"我帶相機去，幫大家拍練習的照片！","minutesAgo":4310,"reaction":"heart"},{"conversation":"group","sender":"nyamu","content":"小葵拍的照片要先給喵姆親看，修圖我最拿手了✨","minutesAgo":4308},{"conversation":"group","sender":"soyo","content":"那我帶紅茶和餅乾，大家練習完一起吃","minutesAgo":4305},{"conversation":"tomori","sender":"user","content":"燈，我在河邊撿到一顆很圓的石頭","minutesAgo":2900},{"conversation":"tomori","sender":"tomori","content":"……圓的。像月亮一樣？","minutesAgo":2898},{"conversation":"tomori","sender":"user","content":"對！下次見面帶給你看","minutesAgo":2896},{"conversation":"tomori","sender":"tomori","content":"嗯。我把金平糖……分你一半。","minutesAgo":2894,"reaction":"heart"},{"conversation":"soyo","sender":"soyo","content":"小葵，昨天睡得好嗎？最近天氣變涼了，記得加件外套","minutesAgo":2800},{"conversation":"soyo","sender":"user","content":"爽世像媽媽一樣，嘿嘿","minutesAgo":2798},{"conversation":"soyo","sender":"soyo","content":"真是的……那媽媽今天煮了蔬菜湯，要來喝嗎？","minutesAgo":2796},{"conversation":"taki","sender":"user","content":"立希，RiNG 今天人多嗎","minutesAgo":2700},{"conversation":"taki","sender":"taki","content":"還行。你吉他練得怎樣了，別三天打魚","minutesAgo":2698},{"conversation":"taki","sender":"user","content":"有練！F 和弦快按得出來了","minutesAgo":2696},{"conversation":"taki","sender":"taki","content":"……還不錯。繼續。","minutesAgo":2694},{"conversation":"rana","sender":"rana","content":"小葵。抹茶芭菲。","minutesAgo":2600},{"conversation":"rana","sender":"user","content":"又想吃了？上次那家店嗎","minutesAgo":2598},{"conversation":"rana","sender":"rana","content":"嗯。有趣的店。一起去。","minutesAgo":2596},{"conversation":"umiri","sender":"user","content":"海鈴，你上次推薦的那張黑膠我買到了","minutesAgo":2500},{"conversation":"umiri","sender":"umiri","content":"原來如此。音質如何？那張的貝斯線條很值得用耳機聽","minutesAgo":2498},{"conversation":"umiri","sender":"user","content":"超級好聽，已經循環一整晚了","minutesAgo":2496,"reaction":"like"},{"conversation":"uika","sender":"uika","content":"小葵，今晚的星星很亮喔","minutesAgo":2400},{"conversation":"uika","sender":"user","content":"我剛剛也看到了！還拍了照片","minutesAgo":2398},{"conversation":"uika","sender":"uika","content":"下次一起去看吧。約好了喔","minutesAgo":2396},{"conversation":"sakiko","sender":"user","content":"祥子，昨天那首鋼琴曲叫什麼名字？","minutesAgo":1500},{"conversation":"sakiko","sender":"sakiko","content":"是德布西的《月光》。你喜歡的話，下次彈給你聽完整的","minutesAgo":1498},{"conversation":"sakiko","sender":"user","content":"真的嗎！我會帶紅茶去的","minutesAgo":1496},{"conversation":"sakiko","sender":"sakiko","content":"呵呵，那就說定了。不要遲到喔","minutesAgo":1494},{"conversation":"mutsumi","sender":"mutsumi","content":"黃瓜，長大了。","minutesAgo":1450},{"conversation":"mutsumi","sender":"user","content":"真的？上次看才這麼小一根","minutesAgo":1448},{"conversation":"mutsumi","sender":"mutsumi","content":"嗯。澆水，曬太陽，就長大了。","minutesAgo":1446},{"conversation":"mutsumi","sender":"mutsumi","content":"分你一根。","minutesAgo":1445,"reaction":"heart"},{"conversation":"mutsumi","sender":"user","content":"🫧拍一拍|mutsumi|，黃瓜藤輕輕晃了晃","minutesAgo":1440},{"conversation":"mutsumi","sender":"mutsumi","content":"……被拍了。","minutesAgo":1439},{"conversation":"mutsumi","sender":"mutsumi","content":"🫧拍一拍|user|的頭，說今天也要加油","minutesAgo":1438},{"conversation":"g:1","sender":"nyamu","content":"練習室的鏡子擦乾淨了，今天可以拍練習影片喔","minutesAgo":1300},{"conversation":"g:1","sender":"taki","content":"先把新歌練完再拍。愛音，譜帶了嗎","minutesAgo":1298},{"conversation":"g:1","sender":"anon","content":"帶了帶了～小葵也來幫忙錄影嘛","minutesAgo":1296},{"conversation":"g:1","sender":"user","content":"好啊，我帶腳架去","minutesAgo":1294},{"conversation":"g:1","sender":"mutsumi","content":"……吉他，調好音了。","minutesAgo":1292},{"conversation":"anon","sender":"user","content":"愛音！我 F 和弦終於按出來了！","minutesAgo":320},{"conversation":"anon","sender":"anon","content":"真的假的～～小葵好厲害！我就說你可以的","minutesAgo":318,"effect":"confetti"},{"conversation":"anon","sender":"user","content":"練了整整兩週，手指都長繭了","minutesAgo":316},{"conversation":"anon","sender":"anon","content":"那週末練習的時候彈給我聽，說好了喔","minutesAgo":314},{"conversation":"anon","sender":"anon","content":"對了，我買了新的唇釉，顏色超適合你","minutesAgo":40},{"conversation":"anon","sender":"anon","content":"明天見面給你試～不許拒絕","minutesAgo":38},{"conversation":"nyamu","sender":"nyamu","content":"小葵小葵，喵姆親的新影片看了嗎","minutesAgo":200},{"conversation":"nyamu","sender":"user","content":"看了！那個眼妝教學超實用","minutesAgo":198},{"conversation":"nyamu","sender":"nyamu","content":"哼哼，那是當然的。下次直播來當嘉賓嘛","minutesAgo":196},{"conversation":"nyamu","sender":"nyamu","content":"先說好，不許放喵姆親鴿子喔✨","minutesAgo":25},{"conversation":"group","sender":"uika","content":"大家晚安，今天也辛苦了","minutesAgo":180},{"conversation":"group","sender":"soyo","content":"初華也早點休息。明天見","minutesAgo":178},{"conversation":"group","sender":"user","content":"我把練習的照片整理好了，明天發給大家","minutesAgo":120,"reaction":"heart"},{"conversation":"group","sender":"anon","content":"期待期待～小葵拍的照片最好看了","minutesAgo":118},{"conversation":"group","sender":"mutsumi","content":"……想看。","minutesAgo":12},{"conversation":"group","sender":"sakiko","content":"那就明天練習室見。各位，晚安","minutesAgo":10},{"conversation":"mutsumi","sender":"mutsumi","content":"小葵，明天，帶黃瓜給你。","minutesAgo":6}],"moments":[{"content":"週末去了手作市集，買到一張超喜歡的黑膠唱片，回家立刻循環播放。抹茶拿鐵配黑膠，就是完美的下午。","minutesAgo":1560,"likes":[{"member":"umiri","matchedInterest":"黑膠"},{"member":"rana","matchedInterest":"抹茶"},{"member":"anon","matchedInterest":null},{"member":"soyo","matchedInterest":null}],"comments":[{"sender":"umiri","content":"這張我也有。第三首的貝斯，建議用耳機聽","matchedInterest":"黑膠"},{"sender":"rana","content":"抹茶。","matchedInterest":"抹茶"},{"sender":"user","content":"樂奈下次一起去市集，旁邊有抹茶攤"},{"sender":"rana","content":"去。","replyToIndex":2}]},{"content":"吉他練習第 14 天，F 和弦終於按出來了！！手指長繭也值得。","minutesAgo":330,"likes":[{"member":"anon","matchedInterest":null},{"member":"taki","matchedInterest":null},{"member":"mutsumi","matchedInterest":"吉他"},{"member":"nyamu","matchedInterest":null},{"member":"tomori","matchedInterest":null}],"comments":[{"sender":"anon","content":"我就說小葵可以的～週末彈給我聽！"},{"sender":"taki","content":"還不錯。別鬆懈，下一個是 Bm"},{"sender":"mutsumi","content":"……好聽。","matchedInterest":"吉他"}]},{"content":"今晚的星星好亮，在陽台拍了好久。想起初華說的，星星是把願望寄放在天上的人。","minutesAgo":90,"likes":[{"member":"uika","matchedInterest":"星空"},{"member":"tomori","matchedInterest":"星空"},{"member":"sakiko","matchedInterest":null}],"comments":[{"sender":"uika","content":"拍得真好。下次一起去山上看，星星會更多","matchedInterest":"星空"},{"sender":"tomori","content":"星星……在說話。","matchedInterest":"星空"}]}]}};
   var PERSONAS = {};
@@ -110,6 +124,7 @@
       groups: [],
       pinned: [],
       readState: readState,
+      messageVoices: {},
       notes: {},
       patTexts: demo.patTexts,
       proactive: proactive,
@@ -140,6 +155,7 @@
     return seeded;
   }
   var state = loadState();
+  if (!state.messageVoices) state.messageVoices = {};
 
   function save() {
     try {
@@ -199,7 +215,8 @@
       id: m.id, conversation: m.conversation, sender: m.sender,
       content: m.content, image_url: m.image_url || null,
       effect: m.effect || null, reaction: m.reaction || null,
-      created_at: m.created_at
+      created_at: m.created_at,
+      voice_url: state.messageVoices[m.id] || null
     };
   }
   function appendMessage(conv, sender, content, effect, imageUrl, proactive) {
@@ -1455,6 +1472,49 @@
         })
       };
     },
+    checkForUpdate: function () {
+      // Direct from the device: GitHub's API allows CORS, so the App
+      // can check its own repo's latest release without a server.
+      return originalFetch(
+        "https://api.github.com/repos/Nakan0n/mygo-mujica-chat/releases/latest",
+        { headers: { accept: "application/vnd.github+json" } }
+      ).then(function (res) {
+        if (!res.ok) {
+          return {
+            ok: false, latestTag: "", latestName: "", releaseUrl: "",
+            publishedAt: "",
+            message: res.status === 403 || res.status === 429
+              ? "GitHub \u67E5\u8A62\u592A\u983B\u7E41\u4E86\uFF0C\u7B49\u4E00\u6703\u5152\u518D\u6AA2\u67E5\u3002"
+              : "GitHub \u56DE\u50B3 " + res.status + "\uFF0C\u7B49\u4E00\u6703\u5152\u518D\u6AA2\u67E5\u3002"
+          };
+        }
+        return res.json().then(function (data) {
+          var tag = data && typeof data.tag_name === "string" ? data.tag_name : "";
+          if (!tag) {
+            return {
+              ok: false, latestTag: "", latestName: "", releaseUrl: "",
+              publishedAt: "", message: "GitHub \u90A3\u908A\u9084\u6C92\u6709\u6B63\u5F0F\u7248\u3002"
+            };
+          }
+          var url = data && typeof data.html_url === "string" &&
+            data.html_url.indexOf("https://github.com/Nakan0n/mygo-mujica-chat/") === 0
+            ? data.html_url : "";
+          return {
+            ok: true,
+            latestTag: tag,
+            latestName: data && typeof data.name === "string" ? data.name : tag,
+            releaseUrl: url,
+            publishedAt: data && typeof data.published_at === "string" ? data.published_at : "",
+            message: ""
+          };
+        });
+      }).catch(function () {
+        return {
+          ok: false, latestTag: "", latestName: "", releaseUrl: "",
+          publishedAt: "", message: "\u67E5\u4E0D\u5230\u6700\u65B0\u7248\uFF0C\u78BA\u8A8D\u7DB2\u8DEF\u5F8C\u518D\u8A66\u4E00\u6B21\u3002"
+        };
+      });
+    },
     testEngine: function (args) {
       var engine = args.engine || {};
       if (!engine.provider || engine.provider === "builtin") {
@@ -1576,70 +1636,6 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showOnboarding);
     else showOnboarding();
   }
-
-  /* ---- update check (GitHub Releases) ---- */
-  var APP_VERSION = "2.0.0";
-  var updateInfo = null;
-  function cmpVer(a, b) {
-    var pa = a.replace(/^v/, "").split(".").map(Number), pb = b.replace(/^v/, "").split(".").map(Number);
-    for (var i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); }
-    return 0;
-  }
-  function checkUpdate(manual) {
-    return fetch("https://api.github.com/repos/Nakan0n/mygo-mujica-chat/releases/latest")
-      .then(function (r) { return r.json(); })
-      .then(function (rel) {
-        var tag = rel.tag_name || "";
-        if (tag && cmpVer(tag, APP_VERSION) > 0) {
-          updateInfo = rel;
-          if (manual) {
-            var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
-            var isAndroid = /Android/i.test(navigator.userAgent);
-            if (isAndroid && apk && window.confirm("有新版 " + tag + "，現在下載更新？")) {
-              window.location.href = apk.browser_download_url;
-            } else if (window.confirm("有新版 " + tag + "。iOS 請在 AltStore 裡更新，現在打開下載頁？")) {
-              window.open(rel.html_url, "_blank");
-            }
-          }
-        } else if (manual) {
-          window.alert("已經是最新版 " + APP_VERSION);
-        }
-        return updateInfo;
-      })
-      .catch(function () { if (manual) window.alert("檢查失敗，網絡不通，稍後再試"); });
-  }
-  checkUpdate(false);
-  setInterval(function () {
-    if (!document.body) return;
-    /* red dot on the settings entry */
-    if (updateInfo) {
-      document.querySelectorAll("button,div,span").forEach(function (el) {
-        if ((el.textContent || "").trim() === "設定" || (el.textContent || "").trim() === "设置") {
-          if (!el.querySelector(".mm-update-dot")) {
-            var dot = document.createElement("span");
-            dot.className = "mm-update-dot";
-            dot.style.cssText = "display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;vertical-align:super;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.25) 38%,transparent 55%),linear-gradient(145deg,#ff7a7e,#e5484d 55%,#c92a30);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 2px rgba(120,0,10,.35),0 2px 6px rgba(229,72,77,.45)";
-            el.appendChild(dot);
-          }
-        }
-      });
-    }
-    /* red check-update button at the bottom of the settings page */
-    var headings = Array.prototype.filter.call(document.querySelectorAll("div,span,h1,h2"), function (el) {
-      return ((el.textContent || "").trim() === "設定" || (el.textContent || "").trim() === "设置") && el.children.length === 0;
-    });
-    headings.forEach(function (h) {
-      var page = h;
-      for (var i = 0; i < 6 && page.parentElement; i++) page = page.parentElement;
-      if (page.querySelector("#mm-check-update")) return;
-      var btn = document.createElement("button");
-      btn.id = "mm-check-update";
-      btn.textContent = "檢查更新";
-      btn.style.cssText = "display:block;width:calc(100% - 32px);margin:24px 16px 40px;padding:14px;border:0;border-radius:14px;background:transparent;color:#e5484d;font-size:15px;font-weight:600;cursor:pointer";
-      btn.addEventListener("click", function () { checkUpdate(true); });
-      page.appendChild(btn);
-    });
-  }, 1000);
 
   /* ---- safe area fix for Capacitor/iOS ---- */
   var safeStyle = document.createElement("style");

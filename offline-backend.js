@@ -1442,7 +1442,7 @@
       if (!engine.provider || engine.provider === "builtin") {
         return { ok: false, message: "\u96E2\u7DDA\u7248\u6C92\u6709\u5167\u5EFA\u5F15\u64CE\uFF0C\u9078\u4E00\u500B\u5F15\u64CE\u586B\u81EA\u5DF1\u7684 API Key \u518D\u6E2C\u8A66\u3002" };
       }
-      return callProviderText(engine, "\u4F60\u53EA\u56DE\u4E00\u500B\u5B57\u3002", "\u53EA\u56DE\uFF1A\u597D", null)
+      return callProviderText(engine, "\u4F60\u53EA\u56DE\u4E00\u500B\u5B57\u3002\u8F38\u51FA json\u3002", "\u53EA\u56DE\uFF1A\u597D\uFF08json\uFF09", null)
         .then(function () {
           var label = PROVIDERS[engine.provider]
             ? PROVIDERS[engine.provider].label : "\u81EA\u8A02\u7AEF\u9EDE";

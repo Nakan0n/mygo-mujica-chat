@@ -1576,4 +1576,68 @@
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showOnboarding);
     else showOnboarding();
   }
+
+  /* ---- update check (GitHub Releases) ---- */
+  var APP_VERSION = "2.0.0";
+  var updateInfo = null;
+  function cmpVer(a, b) {
+    var pa = a.replace(/^v/, "").split(".").map(Number), pb = b.replace(/^v/, "").split(".").map(Number);
+    for (var i = 0; i < 3; i++) { if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0); }
+    return 0;
+  }
+  function checkUpdate(manual) {
+    return fetch("https://api.github.com/repos/Nakan0n/mygo-mujica-chat/releases/latest")
+      .then(function (r) { return r.json(); })
+      .then(function (rel) {
+        var tag = rel.tag_name || "";
+        if (tag && cmpVer(tag, APP_VERSION) > 0) {
+          updateInfo = rel;
+          if (manual) {
+            var apk = (rel.assets || []).filter(function (a) { return /\.apk$/i.test(a.name); })[0];
+            var isAndroid = /Android/i.test(navigator.userAgent);
+            if (isAndroid && apk && window.confirm("有新版 " + tag + "，現在下載更新？")) {
+              window.location.href = apk.browser_download_url;
+            } else if (window.confirm("有新版 " + tag + "。iOS 請在 AltStore 裡更新，現在打開下載頁？")) {
+              window.open(rel.html_url, "_blank");
+            }
+          }
+        } else if (manual) {
+          window.alert("已經是最新版 " + APP_VERSION);
+        }
+        return updateInfo;
+      })
+      .catch(function () { if (manual) window.alert("檢查失敗，網絡不通，稍後再試"); });
+  }
+  checkUpdate(false);
+  setInterval(function () {
+    if (!document.body) return;
+    /* red dot on the settings entry */
+    if (updateInfo) {
+      document.querySelectorAll("button,div,span").forEach(function (el) {
+        if ((el.textContent || "").trim() === "設定" || (el.textContent || "").trim() === "设置") {
+          if (!el.querySelector(".mm-update-dot")) {
+            var dot = document.createElement("span");
+            dot.className = "mm-update-dot";
+            dot.style.cssText = "display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:6px;vertical-align:super";
+            el.appendChild(dot);
+          }
+        }
+      });
+    }
+    /* red check-update button at the bottom of the settings page */
+    var headings = Array.prototype.filter.call(document.querySelectorAll("div,span,h1,h2"), function (el) {
+      return ((el.textContent || "").trim() === "設定" || (el.textContent || "").trim() === "设置") && el.children.length === 0;
+    });
+    headings.forEach(function (h) {
+      var page = h;
+      for (var i = 0; i < 6 && page.parentElement; i++) page = page.parentElement;
+      if (page.querySelector("#mm-check-update")) return;
+      var btn = document.createElement("button");
+      btn.id = "mm-check-update";
+      btn.textContent = "檢查更新";
+      btn.style.cssText = "display:block;width:calc(100% - 32px);margin:24px 16px 40px;padding:14px;border:0;border-radius:14px;background:transparent;color:#e5484d;font-size:15px;font-weight:600;cursor:pointer";
+      btn.addEventListener("click", function () { checkUpdate(true); });
+      page.appendChild(btn);
+    });
+  }, 1000);
 })();

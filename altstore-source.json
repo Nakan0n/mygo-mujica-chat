@@ -1,0 +1,24 @@
+{
+  "name": "MyGO × Ave Mujica",
+  "identifier": "com.nakan0n.mygomujica.source",
+  "apps": [
+    {
+      "name": "MyGO × Ave Mujica 聊天",
+      "bundleIdentifier": "com.nakan0n.mygomujica.chat",
+      "developerName": "Nakan0n",
+      "subtitle": "十个人，装进手机里",
+      "localizedDescription": "MyGO!!!!! 与 Ave Mujica 十人私聊加群聊，同人聊天 App。需要自备 AI 接口 Key。",
+      "iconURL": "https://raw.githubusercontent.com/Nakan0n/mygo-mujica-chat/main/docs/screenshots/01-chat-list.jpg",
+      "versions": [
+        {
+          "version": "2.0.0",
+          "date": "2026-12-31",
+          "downloadURL": "https://github.com/Nakan0n/mygo-mujica-chat/releases/download/v2.0.0/MyGO-Mujica-Chat.ipa",
+          "size": 0,
+          "minOSVersion": "15.0"
+        }
+      ]
+    }
+  ],
+  "news": []
+}

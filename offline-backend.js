@@ -137,35 +137,10 @@
   }
   var state = loadState();
 
-  function pruneForStorage() {
-    // Drop bulky inline images from old moments/messages, keep recent chats.
-    var strip = function (rows, keep) {
-      rows.forEach(function (r, idx) {
-        if (idx < rows.length - keep) {
-          ["image", "imageUrl", "photo", "attachment"].forEach(function (k) {
-            if (typeof r[k] === "string" && r[k].length > 20000) r[k] = null;
-          });
-        }
-      });
-    };
-    if (Array.isArray(state.moments)) strip(state.moments, 20);
-    if (Array.isArray(state.messages)) {
-      strip(state.messages, 200);
-      if (state.messages.length > 1500) state.messages = state.messages.slice(-1500);
-    }
-    if (state.profile && typeof state.profile.avatarUrl === "string" && state.profile.avatarUrl.length > 800000) {
-      state.profile.avatarUrl = null;
-    }
-  }
   function save() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify(state));
     } catch (e) {
-      try {
-        pruneForStorage();
-        localStorage.setItem(LS_KEY, JSON.stringify(state));
-        return;
-      } catch (e2) { /* fall through */ }
       throw new Error("\u9019\u53F0\u88DD\u7F6E\u7684\u672C\u5730\u5132\u5B58\u6EFF\u4E86\uFF0C\u5148\u522A\u6389\u4E00\u4E9B\u820A\u8A0A\u606F\u3001\u52D5\u614B\u6216\u5716\u7247\u518D\u7E7C\u7E8C\u3002");
     }
   }

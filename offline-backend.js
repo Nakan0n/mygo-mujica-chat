@@ -1217,6 +1217,25 @@
       save();
       return { ok: true };
     },
+    cleanupNativeData: function (args) {
+      if (args.scope === "cache") {
+        var removedVoices = Object.keys(state.messageVoices).length;
+        state.messageVoices = {};
+        state.cancelled = [];
+        save();
+        return { ok: true, removed: removedVoices };
+      }
+      if (args.scope === "chat") {
+        var removedMessages = state.messages.length;
+        state.messages = [];
+        state.messageVoices = {};
+        state.readState = {};
+        state.cancelled = [];
+        save();
+        return { ok: true, removed: removedMessages };
+      }
+      throw new Error("\u4E0D\u8A8D\u5F97\u9019\u500B\u6E05\u7406\u7BC4\u570D\u3002");
+    },
     getNotes: function () {
       return {
         notes: Object.keys(state.notes).map(function (member) {

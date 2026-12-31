@@ -1618,7 +1618,7 @@
           if (!el.querySelector(".mm-update-dot")) {
             var dot = document.createElement("span");
             dot.className = "mm-update-dot";
-            dot.style.cssText = "display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-left:6px;vertical-align:super";
+            dot.style.cssText = "display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px;vertical-align:super;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.25) 38%,transparent 55%),linear-gradient(145deg,#ff7a7e,#e5484d 55%,#c92a30);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -1px 2px rgba(120,0,10,.35),0 2px 6px rgba(229,72,77,.45)";
             el.appendChild(dot);
           }
         }
